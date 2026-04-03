@@ -1,0 +1,50 @@
+# Mẫu Cấu hình Extended Kalman Filter (EKF) cho Robot 2 Bánh
+ekf_filter_node:
+  ros__parameters:
+    # --- 1. Cấu hình Frames ---
+    # Khung tọa độ gốc cho bản đồ (map)
+    map_frame_id: map
+    # Khung tọa độ gốc cho Odometry (liên kết với ESP32)
+    odom_frame_id: odom
+    # Khung tọa độ cơ sở của Robot
+    base_link_frame_id: base_link
+    
+    # --- 2. Cấu hình Tần suất & Đầu ra ---
+    # Tần suất xử lý của EKF (Hz). Nên cao hơn tần suất gửi Odom của ESP32 (50Hz)
+    frequency: 100.0
+    
+    # --- 3. Cấu hình Đầu vào (Inputs) ---
+    
+    # 3a. Odom từ Bánh xe (ESP32) - Cung cấp Vận tốc (Twist)
+    odom0: /odom
+    odom0_config: [
+      # X, Y, Z
+      false, false, false, 
+      # Roll, Pitch, Yaw (Góc)
+      false, false, true, 
+      # Vận tốc X, Vận tốc Y, Vận tốc Z
+      true, true, false, 
+      # Vận tốc Roll, Vận tốc Pitch, Vận tốc Yaw (Vận tốc góc)
+      false, false, true
+    ]
+    # Chỉ tin tưởng vào thông tin vận tốc (Twist)
+    odom0_differential: true 
+    
+    # 3b. Pose từ SLAM (Ước tính vị trí toàn cục, loại bỏ độ trôi)
+    # SLAM Toolbox thường xuất bản một Odometry message, ta chỉ lấy Pose
+    pose0: /slam_pose  # Đặt tên topic SLAM của bạn ở đây
+    pose0_config: [
+      # X, Y, Z (Vị trí)
+      true, true, false, 
+      # Roll, Pitch, Yaw (Góc)
+      false, false, true, 
+      # Vận tốc (Twist)
+      false, false, false, 
+      false, false, false
+    ]
+    # Không sử dụng chế độ vi phân (differential) cho SLAM/Pose
+    pose0_differential: false 
+
+    # --- 4. Tùy chỉnh Ma trận Tin cậy (Initial Covariance) ---
+    # Bạn có thể giữ nguyên phần này nếu không có dữ liệu Covariance chuẩn.
+    # Tuy nhiên, nếu bạn nhận thấy EKF không tin tưởng vào một cảm biến, bạn có thể thay đổi các giá trị ở đây.
